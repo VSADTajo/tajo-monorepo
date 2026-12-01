@@ -297,6 +297,11 @@ services:
             # FEWS import maps the series (endpoints_FEWS_TagusFlowCast.xlsx).
             MANUAL_SIMULATION_MODULE_INSTANCE_ID: ${MANUAL_SIMULATION_MODULE_INSTANCE_ID:-ImportAPI_Q_mod}
             MANUAL_SIMULATION_PARAMETER_ID: ${MANUAL_SIMULATION_PARAMETER_ID:-Q.salida.forecast.web}
+            # Model source for manual simulations whose request names none (the
+            # web app never does): SFTP (FEWS imports the input folder), FEWS_API
+            # (post the input + launch the workflow over PI REST — needs FEWS
+            # reachable, i.e. the CH Tajo network) or MOCK.
+            MANUAL_SIMULATION_MODEL_SOURCE: ${MANUAL_SIMULATION_MODEL_SOURCE:-SFTP}
         expose:
             - '3007'
         depends_on:

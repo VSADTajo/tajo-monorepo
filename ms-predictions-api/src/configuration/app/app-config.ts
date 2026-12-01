@@ -3,6 +3,7 @@ import { AppConfig, ENVIRONMENT, LOG_LEVEL } from './app-config.type';
 
 import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 import validateConfig from '@config/helpers/validate-config';
+import { ModelSource } from '@domain/entities/simulation.entity';
 
 class EnvVariablesValidator {
     @IsOptional()
@@ -46,6 +47,10 @@ class EnvVariablesValidator {
     @IsOptional()
     @IsString()
     MANUAL_SIMULATION_PARAMETER_ID: string;
+
+    @IsOptional()
+    @IsEnum(ModelSource)
+    MANUAL_SIMULATION_MODEL_SOURCE: ModelSource;
 }
 
 /** What Idrica's FEWS import expects on the manual-simulation input (endpoints_FEWS_TagusFlowCast.xlsx). */
@@ -70,5 +75,9 @@ export default registerAs<AppConfig>('app', () => {
             process.env.MANUAL_SIMULATION_MODULE_INSTANCE_ID || MANUAL_SIMULATION_DEFAULTS.moduleInstanceId,
         manualSimulationParameterId:
             process.env.MANUAL_SIMULATION_PARAMETER_ID || MANUAL_SIMULATION_DEFAULTS.parameterId,
+        // Used when the request names no modelSource (the web app never does).
+        // SFTP where FEWS is not reachable; FEWS_API on the CH Tajo network.
+        manualSimulationModelSource:
+            (process.env.MANUAL_SIMULATION_MODEL_SOURCE as ModelSource) || ModelSource.SFTP,
     };
 });

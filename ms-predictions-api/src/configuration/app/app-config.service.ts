@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AllConfig } from '@config/configuration.type';
+import { ModelSource } from '@domain/entities/simulation.entity';
 
 /**
  * Service dealing with db config based operations.
@@ -49,5 +50,9 @@ export class AppConfigService {
 
     public get manualSimulationParameterId(): string {
         return this.configService.getOrThrow('app.manualSimulationParameterId', { infer: true });
+    }
+
+    public get manualSimulationModelSource(): ModelSource {
+        return this.configService.getOrThrow('app.manualSimulationModelSource', { infer: true });
     }
 }
