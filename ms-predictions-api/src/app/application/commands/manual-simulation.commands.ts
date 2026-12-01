@@ -50,7 +50,7 @@ export interface ICreateManualSimulationCommand {
     description?: string;
     createdBy?: string | null;
     modmeteo: ModmeteoChoice;
-    modelSource: ModelSource;
+    modelSource?: ModelSource;
     maneuverIds?: string[];
     maneuvers?: IManeuverInput[];
 }
@@ -74,7 +74,7 @@ export class CreateManualSimulationCommand {
         return this.parameters.modmeteo;
     }
 
-    get modelSource(): ModelSource {
+    get modelSource(): ModelSource | undefined {
         return this.parameters.modelSource;
     }
 
@@ -106,6 +106,8 @@ export class CreateManualSimulationHandler implements ICommandHandler<
     ) {}
 
     async execute(command: CreateManualSimulationCommand): Promise<ManualSimulationResult> {
+        const modelSource =
+            command.modelSource ?? this.appConfigService?.manualSimulationModelSource ?? ModelSource.SFTP;
         const referencedIds = command.maneuverIds;
         const inlineManeuvers = command.maneuvers;
         if (referencedIds.length === 0 && inlineManeuvers.length === 0) {
@@ -157,7 +159,7 @@ export class CreateManualSimulationHandler implements ICommandHandler<
             dataOrigin: DataOrigin.FORECAST,
             jobType: null,
             modmeteo: command.modmeteo,
-            modelSource: command.modelSource,
+            modelSource,
             environment: null,
             createdBy: command.createdBy ?? 'operator',
             maneuvers,
@@ -171,7 +173,7 @@ export class CreateManualSimulationHandler implements ICommandHandler<
             simulationId: persistedSimulation.id,
             maneuverCount: maneuvers.length,
             modmeteo: command.modmeteo,
-            modelSource: command.modelSource,
+            modelSource,
         });
 
         // 3. Build + upload the SINGLE SFTP input file with the modified station series.
@@ -239,7 +241,7 @@ export class CreateManualSimulationHandler implements ICommandHandler<
                 simulationId: persistedSimulation.id,
                 outputFolder,
                 modmeteo: command.modmeteo,
-                modelSource: command.modelSource,
+                modelSource,
             },
         );
 
@@ -254,7 +256,7 @@ export class CreateManualSimulationHandler implements ICommandHandler<
             simulationId: persistedSimulation.id,
             outputFolder,
             modmeteo: command.modmeteo,
-            modelSource: command.modelSource,
+            modelSource,
         });
 
         return new ManualSimulationResult({

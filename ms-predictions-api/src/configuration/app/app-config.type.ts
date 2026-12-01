@@ -1,3 +1,5 @@
+import { ModelSource } from '@domain/entities/simulation.entity';
+
 export enum ENVIRONMENT {
     LOCAL = 'local',
     DEVELOPMENT = 'development',
@@ -29,4 +31,5 @@ export type AppConfig = {
      */
     manualSimulationModuleInstanceId: string;
     manualSimulationParameterId: string;
+    manualSimulationModelSource: ModelSource;
 };

@@ -32,8 +32,9 @@ export class CreateManualSimulationMapper {
             description: dto.description,
             createdBy,
             modmeteo: dto.modmeteo,
-            // Omitting it means the real flow, so an unaware client never gets a mock run.
-            modelSource: dto.modelSource ?? ModelSource.SFTP,
+            // Omitted → the handler applies MANUAL_SIMULATION_MODEL_SOURCE (default SFTP),
+            // so an unaware client never gets a mock run.
+            modelSource: dto.modelSource,
             maneuverIds: dto.maneuverIds,
             maneuvers: dto.maneuvers,
         });
