@@ -11,6 +11,15 @@
 
 set -euo pipefail
 
+# ─── Windows / Git Bash compatibility ─────────────────────────────────────────
+# Prevent MSYS2 from converting RabbitMQ virtual hosts
+# into Windows filesystem paths.
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*)
+        export MSYS2_ENV_CONV_EXCL="${MSYS2_ENV_CONV_EXCL:+${MSYS2_ENV_CONV_EXCL};}RABBITMQ_VHOST;RABBITMQ_DEFAULT_VHOST"
+        ;;
+esac
+
 # ─── paths ────────────────────────────────────────────────────────────────────
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -96,16 +105,30 @@ db_name_for() {
 MODE="${TAJO_MODE:-prod}"
 
 compose() {
-    # Every compose call interpolates apps.yml, which requires TAG — so even
-    # `logs`/`status` need version.env loaded, not just `up`.
     load_env
+
     local files=(-f "${BASE_COMPOSE}" -f "${APPS_COMPOSE}")
+
     case "${MODE}" in
         dev)  files+=(-f "${DEV_COMPOSE}") ;;
         prod) files+=(-f "${PROD_COMPOSE}" -f "${BUILD_COMPOSE}") ;;
         ghcr) files+=(-f "${PROD_COMPOSE}") ;;
         *) die "unknown mode: ${MODE} (expected prod, ghcr or dev)" ;;
     esac
+
+    # Convert Compose file paths for Windows-native Docker.
+    case "$(uname -s)" in
+        MINGW*|MSYS*|CYGWIN*)
+            if command -v cygpath >/dev/null 2>&1; then
+                local i
+
+                for ((i=1; i<${#files[@]}; i+=2)); do
+                    files[$i]="$(cygpath -m "${files[$i]}")"
+                done
+            fi
+            ;;
+    esac
+
     docker compose -p "${PROJECT_NAME}" "${files[@]}" "$@"
 }
 
